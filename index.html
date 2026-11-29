@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#071426"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Ferretería San Luis · Deudores</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
+<title>Ferretería San Luis · Deudores</title><meta name="app-version" content="4"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
 <style>
 :root{--bg:#071426;--panel:#101f35;--panel2:#152943;--blue:#1677f8;--cyan:#13c8f4;--orange:#ff9b22;--green:#16c784;--red:#f0445e;--white:#f4f8ff;--muted:#91a5be;--line:#294565}
 *{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#071426,#0b1d33 60%,#08172b);color:var(--white);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
@@ -20,28 +20,28 @@ input,button{font:inherit}input{width:100%;background:#0a192b;border:1px solid v
 <header><div class="brand"><div class="logo">⌂</div><div><b>FERRETERÍA SAN LUIS</b><small>CONTROL DE DEUDORES · FIADOS Y ABONOS</small></div></div></header>
 <main>
 <section id="home">
- <div class="heading"><div><h1>Panel de cartera</h1><div class="muted" style="font-size:12px;margin-top:4px">Tus cuentas, claras y al día.</div></div><button class="btn small" onclick="openClient()">＋ Cliente</button></div>
+ <div class="heading"><div><h1>Panel de cartera</h1><div class="muted" style="font-size:12px;margin-top:4px">Tus cuentas, claras y al día.</div></div><button class="btn small" data-action="open-client">＋ Cliente</button></div>
  <div class="stats"><div class="stat"><small>CLIENTES</small><strong id="sClients">0</strong></div><div class="stat"><small>POR COBRAR</small><strong id="sBalance">$0</strong></div><div class="stat"><small>FIADOS</small><strong id="sDebts">0</strong></div></div>
- <input id="search" class="search" placeholder="⌕  Buscar cliente..." oninput="renderClients()">
+ <input id="search" class="search" placeholder="⌕  Buscar cliente..." data-search="clients">
  <div id="clientList" class="clientlist"></div>
  <div class="status" id="saveStatus">Datos guardados en este dispositivo.</div>
 </section>
 <section id="detail" class="hidden">
- <button class="back" onclick="goHome()">← Volver a la cartera</button>
- <div class="card"><div class="row"><div><div class="muted" style="font-size:10px;font-weight:800;letter-spacing:1px">ESTADO DE CUENTA</div><h2 id="detailName" style="margin-top:5px"></h2><div class="sub" id="detailCreated"></div></div><button class="btn ghost small" onclick="editClient()">Editar</button></div><div style="margin-top:18px;color:var(--muted);font-size:11px">SALDO PENDIENTE</div><div id="detailBalance" style="font-size:29px;font-weight:900;color:#ffb64d;margin-top:3px"></div><div class="actions" style="margin-top:14px"><button class="btn small" onclick="openDebt()">＋ Registrar fiado</button><button class="btn green small" onclick="openPayment()">＋ Registrar abono</button></div></div>
+ <button class="back" data-action="home">← Volver a la cartera</button>
+ <div class="card"><div class="row"><div><div class="muted" style="font-size:10px;font-weight:800;letter-spacing:1px">ESTADO DE CUENTA</div><h2 id="detailName" style="margin-top:5px"></h2><div class="sub" id="detailCreated"></div></div><button class="btn ghost small" data-action="edit-client">Editar</button></div><div style="margin-top:18px;color:var(--muted);font-size:11px">SALDO PENDIENTE</div><div id="detailBalance" style="font-size:29px;font-weight:900;color:#ffb64d;margin-top:3px"></div><div class="actions" style="margin-top:14px"><button class="btn small" data-action="open-debt">＋ Registrar fiado</button><button class="btn green small" data-action="open-payment">＋ Registrar abono</button></div></div>
  <div class="row" style="margin:18px 2px 8px"><b>Movimientos</b><span class="muted" id="movementCount" style="font-size:12px"></span></div>
  <div class="card" id="movementList"></div>
- <div class="actions"><button class="btn ghost small" onclick="shareStatement()">Compartir estado</button><button class="btn red small" onclick="deleteClient()">Eliminar cliente</button></div>
+ <div class="actions"><button class="btn ghost small" data-action="share-statement">Compartir estado</button><button class="btn red small" data-action="delete-client">Eliminar cliente</button></div>
 </section>
 <section id="settings" class="hidden">
- <button class="back" onclick="goHome()">← Volver</button><div class="heading"><h1>Respaldo y sincronización</h1></div>
- <div class="card"><h3 style="margin-top:0">Copia de seguridad</h3><p class="muted" style="font-size:13px">Descarga todos los clientes, fiados y abonos en un archivo JSON. Guárdalo en un lugar seguro.</p><div class="actions"><button class="btn blue" onclick="exportData()">Descargar respaldo</button><button class="btn ghost" onclick="document.getElementById('importFile').click()">Restaurar respaldo</button><input id="importFile" type="file" accept=".json,application/json" class="hidden" onchange="importData(event)"></div></div>
- <div class="card"><h3 style="margin-top:0">Sincronización entre computador y iPhone</h3><div class="notice">La sincronización en tiempo real necesita conectar una base de datos en la nube. Esta versión conserva tus datos localmente y ya está preparada para configurarla con Supabase.</div><p class="muted" style="font-size:13px">Cuando tengas el proyecto de nube y sus claves, se habilita la sincronización segura. No introduzcas claves en equipos compartidos.</p><div class="field"><label>URL DEL PROYECTO SUPABASE</label><input id="sbUrl" placeholder="https://tu-proyecto.supabase.co"></div><div class="field"><label>CLAVE PÚBLICA (ANON / PUBLISHABLE)</label><input id="sbKey" placeholder="Clave pública del proyecto"></div><div class="field"><label>CORREO DE ACCESO</label><input id="sbEmail" type="email" placeholder="tu correo"></div><div class="field"><label>CONTRASEÑA</label><input id="sbPass" type="password" placeholder="Contraseña"></div><div class="actions"><button class="btn blue" onclick="connectCloud()">Conectar / iniciar sesión</button><button class="btn ghost" onclick="logoutCloud()">Cerrar sesión</button></div><div id="cloudStatus" class="status">Nube no configurada.</div></div>
+ <button class="back" data-action="home">← Volver</button><div class="heading"><h1>Respaldo y sincronización</h1></div>
+ <div class="card"><h3 style="margin-top:0">Copia de seguridad</h3><p class="muted" style="font-size:13px">Descarga todos los clientes, fiados y abonos en un archivo JSON. Guárdalo en un lugar seguro.</p><div class="actions"><button class="btn blue" data-action="export-data">Descargar respaldo</button><button class="btn ghost" data-action="restore-data">Restaurar respaldo</button><input id="importFile" type="file" accept=".json,application/json" class="hidden" onchange="importData(event)"></div></div>
+ <div class="card"><h3 style="margin-top:0">Sincronización entre computador y iPhone</h3><div class="notice">La sincronización en tiempo real necesita conectar una base de datos en la nube. Esta versión conserva tus datos localmente y ya está preparada para configurarla con Supabase.</div><p class="muted" style="font-size:13px">Cuando tengas el proyecto de nube y sus claves, se habilita la sincronización segura. No introduzcas claves en equipos compartidos.</p><div class="field"><label>URL DEL PROYECTO SUPABASE</label><input id="sbUrl" placeholder="https://tu-proyecto.supabase.co"></div><div class="field"><label>CLAVE PÚBLICA (ANON / PUBLISHABLE)</label><input id="sbKey" placeholder="Clave pública del proyecto"></div><div class="field"><label>CORREO DE ACCESO</label><input id="sbEmail" type="email" placeholder="tu correo"></div><div class="field"><label>CONTRASEÑA</label><input id="sbPass" type="password" placeholder="Contraseña"></div><div class="actions"><button class="btn blue" data-action="connect-cloud">Conectar / iniciar sesión</button><button class="btn ghost" data-action="logout-cloud">Cerrar sesión</button></div><div id="cloudStatus" class="status">Nube no configurada.</div></div>
  <div class="status">Ferretería San Luis · Control de deudores</div>
 </section>
 </main>
-<div class="bottom"><div class="bottominner"><button class="btn ghost" onclick="goHome()">⌂ Cartera</button><button type="button" class="btn ghost" id="settingsButton" onclick="goSettings()">⚙ Respaldo</button><button class="btn" onclick="openClient()">＋ Nuevo cliente</button></div></div>
-<div class="modal" id="modal" onclick="if(event.target===this)closeModal()"><div class="sheet"><h2 id="modalTitle">Nuevo registro</h2><div id="modalBody"></div><div class="sheetfoot"><button class="btn ghost" onclick="closeModal()">Cancelar</button><button class="btn" id="modalSave">Guardar</button></div></div></div>
+<div class="bottom"><div class="bottominner"><button class="btn ghost" data-action="home">⌂ Cartera</button><button type="button" class="btn ghost" id="settingsButton" data-action="settings">⚙ Respaldo</button><button class="btn" data-action="open-client">＋ Nuevo cliente</button></div></div>
+<div class="modal" id="modal" data-action="modal-backdrop"><div class="sheet"><h2 id="modalTitle">Nuevo registro</h2><div id="modalBody"></div><div class="sheetfoot"><button class="btn ghost" data-action="close-modal">Cancelar</button><button class="btn" id="modalSave">Guardar</button></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const $=id=>document.getElementById(id);let data=[],selected=null,modalAction=null,supabase=null,channel=null,cloudReady=false,cloudBusy=false;
@@ -53,7 +53,7 @@ function saveLocal(){localStorage.setItem('fsl_cartera_v1',JSON.stringify(data))
 function loadLocal(){try{let x=localStorage.getItem('fsl_cartera_v1');data=x?JSON.parse(x):[];if(!Array.isArray(data))throw Error();}catch(e){data=[];alert('No se pudo leer el almacenamiento local. Inicia con una cartera vacía o restaura tu respaldo.');}saveLocal();}
 function persist(){saveLocal();renderHome();if(cloudReady)pushCloud();}
 function renderHome(){let t=totals();$('sClients').textContent=data.length;$('sBalance').textContent=money(t.balance);$('sDebts').textContent=t.debts;renderClients();}
-function renderClients(){let q=$('search').value.trim().toLocaleLowerCase('es');let list=data.filter(c=>c.name.toLocaleLowerCase('es').includes(q)).sort((a,b)=>a.name.localeCompare(b.name,'es'));$('clientList').innerHTML=list.length?list.map(c=>`<article class="client" onclick="openDetail('${c.id}')"><div class="clienttop"><div><h3>${esc(c.name)}</h3><div class="sub">Registrado: ${esc(c.created||'—')}</div></div><div class="balance">${money(balance(c))}</div></div><span class="pill">${c.movements.length} movimientos</span></article>`).join(''):'<div class="empty">No hay clientes todavía. Entra a Respaldo y restaura tu archivo privado de cartera.</div>';}
+function renderClients(){let q=$('search').value.trim().toLocaleLowerCase('es');let list=data.filter(c=>c.name.toLocaleLowerCase('es').includes(q)).sort((a,b)=>a.name.localeCompare(b.name,'es'));$('clientList').innerHTML=list.length?list.map(c=>`<article class="client" data-client-id="${esc(c.id)}"><div class="clienttop"><div><h3>${esc(c.name)}</h3><div class="sub">Registrado: ${esc(c.created||'—')}</div></div><div class="balance">${money(balance(c))}</div></div><span class="pill">${c.movements.length} movimientos</span></article>`).join(''):'<div class="empty">No hay clientes todavía. Entra a Respaldo y restaura tu archivo privado de cartera.</div>';}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function goHome(){$('home').classList.remove('hidden');$('detail').classList.add('hidden');$('settings').classList.add('hidden');selected=null;renderHome();}
 function goSettings(){ $('home').classList.add('hidden'); $('detail').classList.add('hidden'); $('settings').classList.remove('hidden'); window.scrollTo(0,0); }
@@ -75,6 +75,28 @@ async function connectCloud(){let url=$('sbUrl').value.trim(),key=$('sbKey').val
 async function initialCloudSync(){let {data:row,error}=await supabase.from('app_state').select('data').eq('id',1).maybeSingle();if(error)throw error;if(row&&Array.isArray(row.data)){if(!confirm('Ya existe una cartera en la nube. ¿Deseas reemplazar los datos locales por la cartera de la nube? Pulsa Cancelar para subir los datos de este dispositivo.')){await pushCloud();}else{data=row.data;saveLocal();renderHome();}}else{await pushCloud();}}
 async function pushCloud(){if(!cloudReady||cloudBusy)return;cloudBusy=true;try{let {error}=await supabase.from('app_state').upsert({id:1,data:data,updated_at:new Date().toISOString()});if(error)throw error;$('cloudStatus').textContent='Sincronizado · '+new Date().toLocaleTimeString('es-CO');}catch(e){$('cloudStatus').textContent='Error de sincronización: '+e.message;}finally{cloudBusy=false;}}
 async function logoutCloud(){if(supabase)await supabase.auth.signOut();if(channel)supabase.removeChannel(channel);cloudReady=false;channel=null;$('cloudStatus').textContent='Sesión cerrada.';}
-function init(){loadLocal();renderHome();$('sbUrl').value=localStorage.getItem('fsl_sb_url')||'';$('sbKey').value=localStorage.getItem('fsl_sb_key')||'';}
-if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=3').then(r=>r.update()).catch(()=>{}));init();
+
+function bindUI(){
+ document.addEventListener('click',function(ev){
+  const client=ev.target.closest('[data-client-id]');
+  if(client){openDetail(client.getAttribute('data-client-id'));return;}
+  const el=ev.target.closest('[data-action]');
+  if(!el)return;
+  const action=el.getAttribute('data-action');
+  if(action==='modal-backdrop'){if(ev.target===el)closeModal();return;}
+  const actions={
+   'open-client':openClient,'home':goHome,'edit-client':editClient,
+   'open-debt':openDebt,'open-payment':openPayment,'share-statement':shareStatement,
+   'delete-client':deleteClient,'export-data':exportData,
+   'restore-data':()=> $('importFile').click(),
+   'connect-cloud':connectCloud,'logout-cloud':logoutCloud,
+   'settings':goSettings,'close-modal':closeModal
+  };
+  if(actions[action]){ev.preventDefault();actions[action]();}
+ });
+ const search=$('search'); if(search)search.addEventListener('input',renderClients);
+}
+
+function init(){bindUI();loadLocal();renderHome();$('sbUrl').value=localStorage.getItem('fsl_sb_url')||'';$('sbKey').value=localStorage.getItem('fsl_sb_key')||'';}
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=4').then(r=>r.update()).catch(()=>{}));init();
 </script></body></html>
